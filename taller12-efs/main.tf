@@ -16,7 +16,7 @@ resource "aws_security_group" "mi-sg-efs-14" {
   vpc_id      = "vpc-0b00fca964fd3d8d5"
 }
 
-# Reglas SG Instancias -------------------------------------
+# Reglas SG Instancias ---------------------------------------
 # Entrada
 # SSH
 resource "aws_vpc_security_group_ingress_rule" "entrada_ssh_instancias" {
