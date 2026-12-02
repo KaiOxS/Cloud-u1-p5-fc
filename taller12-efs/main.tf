@@ -62,16 +62,64 @@ resource "aws_vpc_security_group_ingress_rule" "entrada_efs" {
 # Salida
 # No se requiere reglas de salida
 
-# Declaración de los recursos de aws efs
-/*resource "aws_instance" "mi_instancia_efs" {
-  ami             = var.ami_id         # ID de la imagen de amazon linux
-  instance_type   = var.tipo_instancia # Tipo de instancia 
-  key_name        = var.nombre_llave   # Nombre del par de claves para acceder a la instancia
-  security_groups = [aws_security_group.mi-sg-efs-instancias.name]
-  count           = var.cantidad_instancias
+# Sistema Archivos EFS
+
+resource "aws_efs_file_system" "mi_efs" {
+  creation_token = "mi-efs-terraform"
+
+  performance_mode = "generalPurpose"
+  throughput_mode  = "bursting"
+
+  encrypted = true
+
   tags = {
-    Name = "Mi instancia EFS - ${count.index + 1}" # Etiqueta para identificar a la instancia
+    Name = "Mi EFS Terraform"
   }
-  vpc_security_group_ids = [aws_security_group.mi-sg-efs-instancias.id] # Asignamos el secturity group a la instancia
 }
-*/
+
+# Mount EFS
+
+resource "aws_efs_mount_target" "mi_efs_mount" {
+  file_system_id = aws_efs_file_system.mi_efs.id
+
+  subnet_id = "subnet-0463f1c3979338547" # zona 1a
+
+  security_groups = [
+    aws_security_group.mi-sg-efs-14.id
+  ]
+}
+
+# Declaración de los recursos de aws efs
+
+resource "aws_instance" "mi_instancia_efs" {
+  ami           = var.ami_id
+  instance_type = var.tipo_instancia
+  key_name      = var.nombre_llave
+
+  count = var.cantidad_instancias
+
+  subnet_id = "subnet-0463f1c3979338547"
+
+  vpc_security_group_ids = [aws_security_group.mi-sg-efs-instancias-14.id]
+
+  # Esperar a que EFS tenga su Mount Target
+  depends_on = [
+    aws_efs_mount_target.mi_efs_mount
+  ]
+
+  # Montaje automático de EFS
+  user_data = <<-EOF
+    #!/bin/bash
+    yum install -y amazon-efs-utils
+
+    mkdir -p /mnt/efs
+
+    echo "${aws_efs_file_system.mi_efs.id}:/ /mnt/efs efs _netdev,tls 0 0" >> /etc/fstab
+
+    mount -a
+  EOF
+
+  tags = {
+    Name = "Mi instancia EFS - ${count.index + 1}"
+  }
+}
