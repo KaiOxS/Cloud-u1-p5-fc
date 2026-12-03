@@ -39,7 +39,7 @@ resource "aws_vpc_security_group_egress_rule" "salida_efs" {
   referenced_security_group_id = aws_security_group.mi-sg-efs-14.id
 }
 
-# Salida a Internet All traffic
+# Salida a Internet All traffic --
 resource "aws_vpc_security_group_egress_rule" "salida_internet" {
   security_group_id = aws_security_group.mi-sg-efs-instancias-14.id
   ip_protocol       = "-1"
