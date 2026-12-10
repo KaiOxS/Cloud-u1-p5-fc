@@ -6,7 +6,7 @@ provider "aws" {
 resource "aws_security_group" "mi-sg-efs-instancias-14" {
   name        = "mi-security-group-terraform-efs-instancias"
   description = "Security Group para mi instancia de terraform"
-  vpc_id      = "vpc-0b00fca964fd3d8d5"
+  vpc_id      = "vpc-0b00fca964fd3d8d5"#-----
 }
 
 # Creamos el security group 2 efs
