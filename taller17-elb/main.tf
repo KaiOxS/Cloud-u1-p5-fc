@@ -77,7 +77,7 @@ provider "aws" {
   region = "us-east-1"
 }
 
-// CREAR SECURITY GROUP EC2
+// CREAR SECURITY GROUP EC2 ----
 resource "aws_security_group" "mi-sg-ec2" {
   name        = "mi-security-group-terraform-ec2"
   description = "Security Group para mi instancia de Terraform"
